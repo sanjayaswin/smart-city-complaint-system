@@ -17,6 +17,8 @@ export default function SubmitComplaintPage() {
   const { requireRole } = useAuth();
   const { addToast } = useToast();
 
+  const [authorized, setAuthorized] = useState(false);
+
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -28,10 +30,14 @@ export default function SubmitComplaintPage() {
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // ✅ Run role check only in browser
+  // ✅ run only in browser
   useEffect(() => {
-    requireRole("citizen");
+    if (requireRole("citizen")) {
+      setAuthorized(true);
+    }
   }, []);
+
+  if (!authorized) return null;
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -56,19 +62,12 @@ export default function SubmitComplaintPage() {
 
     try {
       const fd = new FormData();
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
 
-      Object.entries(form).forEach(([k, v]) => {
-        fd.append(k, v);
-      });
-
-      if (imageFile) {
-        fd.append("image", imageFile);
-      }
+      if (imageFile) fd.append("image", imageFile);
 
       await api.post("/complaints", fd, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
+        headers: { "Content-Type": "multipart/form-data" }
       });
 
       addToast("Complaint submitted successfully!", "success");
@@ -137,9 +136,7 @@ export default function SubmitComplaintPage() {
                   onChange={handleChange}
                 >
                   {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
+                    <option key={c}>{c}</option>
                   ))}
                 </select>
               </div>
@@ -160,12 +157,7 @@ export default function SubmitComplaintPage() {
 
             <div>
               <label className="label">Upload Photo (optional)</label>
-
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
+              <input type="file" accept="image/*" onChange={handleImageChange} />
 
               {imagePreview && (
                 <img
@@ -176,11 +168,7 @@ export default function SubmitComplaintPage() {
               )}
             </div>
 
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={loading}
-            >
+            <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? "Submitting..." : "Submit Complaint"}
             </button>
 
