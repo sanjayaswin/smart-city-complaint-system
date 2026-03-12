@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../components/Layout/DashboardLayout";
 import { useAuth } from "../../components/auth/AuthContext";
 import { useToast } from "../../components/ui/ToastContext";
@@ -16,17 +16,22 @@ const categories = [
 export default function SubmitComplaintPage() {
   const { requireRole } = useAuth();
   const { addToast } = useToast();
+
   const [form, setForm] = useState({
     title: "",
     description: "",
     category: categories[0],
     location: ""
   });
+
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  if (!requireRole("citizen")) return null;
+  // ✅ Run role check only in browser
+  useEffect(() => {
+    requireRole("citizen");
+  }, []);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -35,6 +40,7 @@ export default function SubmitComplaintPage() {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     setImageFile(file || null);
+
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => setImagePreview(reader.result);
@@ -47,24 +53,41 @@ export default function SubmitComplaintPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      if (imageFile) fd.append("image", imageFile);
-      await api.post("/complaints", fd, {
-        headers: { "Content-Type": "multipart/form-data" }
+
+      Object.entries(form).forEach(([k, v]) => {
+        fd.append(k, v);
       });
+
+      if (imageFile) {
+        fd.append("image", imageFile);
+      }
+
+      await api.post("/complaints", fd, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      });
+
       addToast("Complaint submitted successfully!", "success");
+
       setForm({
         title: "",
         description: "",
         category: categories[0],
         location: ""
       });
+
       setImageFile(null);
       setImagePreview(null);
+
     } catch (err) {
-      addToast(err.response?.data?.message || "Failed to submit complaint", "error");
+      addToast(
+        err.response?.data?.message || "Failed to submit complaint",
+        "error"
+      );
     } finally {
       setLoading(false);
     }
@@ -76,8 +99,10 @@ export default function SubmitComplaintPage() {
         <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
           Submit a Complaint
         </h1>
+
         <div className="card">
           <form onSubmit={handleSubmit} className="space-y-4">
+
             <div>
               <label className="label">Title</label>
               <input
@@ -88,6 +113,7 @@ export default function SubmitComplaintPage() {
                 required
               />
             </div>
+
             <div>
               <label className="label">Description</label>
               <textarea
@@ -99,7 +125,9 @@ export default function SubmitComplaintPage() {
                 required
               />
             </div>
+
             <div className="grid gap-4 md:grid-cols-2">
+
               <div>
                 <label className="label">Category</label>
                 <select
@@ -115,6 +143,7 @@ export default function SubmitComplaintPage() {
                   ))}
                 </select>
               </div>
+
               <div>
                 <label className="label">Location</label>
                 <input
@@ -126,10 +155,18 @@ export default function SubmitComplaintPage() {
                   required
                 />
               </div>
+
             </div>
+
             <div>
               <label className="label">Upload Photo (optional)</label>
-              <input type="file" accept="image/*" onChange={handleImageChange} />
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+              />
+
               {imagePreview && (
                 <img
                   src={imagePreview}
@@ -138,13 +175,18 @@ export default function SubmitComplaintPage() {
                 />
               )}
             </div>
-            <button type="submit" className="btn-primary" disabled={loading}>
+
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={loading}
+            >
               {loading ? "Submitting..." : "Submit Complaint"}
             </button>
+
           </form>
         </div>
       </div>
     </DashboardLayout>
   );
 }
-
