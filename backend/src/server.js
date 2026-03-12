@@ -1,12 +1,10 @@
-import connectDB from "./config.js";
-connectDB();
 import express from "express";
 import mongoose from "mongoose";
 import morgan from "morgan";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
-import { PORT, MONGO_URI, UPLOAD_DIR } from "./config.js";
+import { MONGO_URI, UPLOAD_DIR } from "./config.js";
 import authRoutes from "./routes/authRoutes.js";
 import complaintRoutes from "./routes/complaintRoutes.js";
 
@@ -34,15 +32,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: "Internal server error" });
 });
 
-mongoose
-  .connect(MONGO_URI, { })
-  .then(() => {
-    console.log("Connected to MongoDB");
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
-  });
+export const connectDB = () => mongoose.connect(MONGO_URI, {});
+
+export default app;
 

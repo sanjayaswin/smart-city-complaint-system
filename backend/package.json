@@ -2,11 +2,11 @@
   "name": "smart-city-backend",
   "version": "1.0.0",
   "description": "Backend API for Smart City Complaint Monitoring and Resolution System",
-  "main": "src/server.js",
+  "main": "server.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
     "seed": "node src/seed.js"
   },
   "dependencies": {
