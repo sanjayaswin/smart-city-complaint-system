@@ -1,12 +1,24 @@
 import axios from "axios";
 
+// backend URL
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://smart-city-complaint-system.onrender.com/api";
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
+  baseURL: API_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
+// attach token automatically
 export const attachToken = (token) => {
-  api.defaults.headers.common.Authorization = token ? `Bearer ${token}` : "";
+  if (token) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  } else {
+    delete api.defaults.headers.common["Authorization"];
+  }
 };
 
 export default api;
-
