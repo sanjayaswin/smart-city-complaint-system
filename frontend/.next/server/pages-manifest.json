@@ -1,0 +1,11 @@
+{
+  "/_app": "pages/_app.js",
+  "/_error": "pages/_error.js",
+  "/_document": "pages/_document.js",
+  "/": "pages/index.js",
+  "/login": "pages/login.js",
+  "/citizen/my-complaints": "pages/citizen/my-complaints.js",
+  "/citizen/complaints/[id]": "pages/citizen/complaints/[id].js",
+  "/authority/dashboard": "pages/authority/dashboard.js",
+  "/authority/complaints/[id]": "pages/authority/complaints/[id].js"
+}
